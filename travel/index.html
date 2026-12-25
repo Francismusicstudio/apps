@@ -156,7 +156,7 @@ h2.s1{font-size:19px!important}.dayh+h2.s1{margin-top:10px!important}
 body::before{content:'';position:fixed;z-index:3;top:0;left:0;right:0;height:var(--sat);background:var(--bg);opacity:0;pointer-events:none}body.sc::before{opacity:1}
 dialog{max-height:calc(100dvh - var(--sat) - 24px)!important}dialog:has(.keys){max-height:calc(100dvh - var(--sat) - 6px)!important}dialog form:has(.keys){max-height:calc(100dvh - var(--sat) - 6px)!important}
 main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}#toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
-.hd.ht0{padding-top:calc(24px + var(--sat));padding-bottom:26px}.ht0 h1{font-size:42px;letter-spacing:-.02em;line-height:1.05}.ht0 p{font-size:17px;margin-top:8px}.ht0 .hv{margin-top:1px}
+.hd.ht0{padding-top:calc(24px + var(--sat));padding-bottom:46px}.ht0 h1{font-size:42px;letter-spacing:-.02em;line-height:1.05}.ht0 p{font-size:17px;margin-top:8px}.ht0 .hv{margin-top:1px}
 .pin+.pin{margin-left:-8px}.lb a{min-width:0;padding:0 10px}.lb a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .la{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin:0 0 14px}.la button{min-height:46px;border:1px dashed #55555b;border-radius:12px;color:#c8c8cb;font-weight:600;text-align:center}
 .mq{display:block;margin:-8px auto 8px;padding:0 12px;font-size:14px;color:var(--dim);text-decoration:underline;text-underline-offset:3px}
@@ -278,7 +278,7 @@ const isFly=m=>/한국|가는 편|오는 편|비행|항공/.test(m.what)||/^[A-Z
 const net=(t,f)=>yen(total(t,f));
 const fresh=()=>({v:1,trips:[]});
 const valid=o=>o&&o.v===1&&Array.isArray(o.trips)&&o.trips.every(t=>t&&typeof t.id==='string'&&/^[\w]+$/.test(t.id)&&['moves','stays','spend','plan','places','shops','buy'].every(k=>Array.isArray(t[k])));
-const VER='1.0.2',NOTE='안쪽 사진이 늘어나지 않아요'; /* 고칠 때마다 번호와 한 줄을 바꾼다 */
+const VER='1.0.3',NOTE='가로 사진이 칸을 꽉 채워요'; /* 고칠 때마다 번호와 한 줄을 바꾼다 */
 const newVer=had=>{let v;try{v=localStorage.getItem('francis-travel-ver');localStorage.setItem('francis-travel-ver',VER)}catch{return}if(had&&v!==VER)setTimeout(()=>toast(VER+' 업데이트 · '+NOTE),700)};
 let S,canSave=true,timer;const HAD=(()=>{try{return!!localStorage.getItem(KEY)}catch{return false}})();
 try{const o=JSON.parse(localStorage.getItem(KEY));S=valid(o)?o:fresh()}catch{S=fresh()}
@@ -324,11 +324,11 @@ const items=(t,d)=>{const L=[],add=(time,sort,o)=>L.push({time:time||'',sort:tim
 const dday=t=>{if(!t.start)return'';const g=gap(today(),D(t.start)),e=gap(D(t.end),today());return e>0?'D+'+e:g>0?'D-'+g:'여행 중'};
 const dots=t=>`<button class="ed" data-a="trip" data-v="${t.id}" aria-label="${esc(t.name)} 수정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>`;
 const okPos=q=>q&&['x','y','z','ar'].every(k=>Number.isFinite(q[k]))&&q.ar>0&&q.z>=.1&&q.z<=4;
-const fit=(ar,R)=>Math.min(ar/R,R/ar);
+const fit=(ar,R)=>ar>1?1:Math.min(ar/R,R/ar); /* 가로 사진은 칸을 꽉 채운 데서 멈춘다. 세로 사진만 더 줄일 수 있다 */
 const bg=(t,R,zoom=1)=>{const p=PH.get(t.covers?.trip);if(!p)return'';let c='';if(okPos(t.pos)){const sm=!zoom&&t.pos.z<.999,{ar}=t.pos,x=sm?.5:t.pos.x,y=sm?.5:t.pos.y,z=zoom?Math.max(t.pos.z,fit(ar,R)):1,w=(R>ar?1:ar/R)*z,h=w*R/ar,f=(m,v)=>Math.abs(v-1)<1e-4?50:Math.min(Math.max(0,1-v),Math.max(Math.min(0,1-v),.5-m*v))/(1-v)*100;c=`;background-size:${(w*100).toFixed(2)}% auto;background-position:${f(x,w).toFixed(2)}% ${f(y,h).toFixed(2)}%;background-repeat:no-repeat`}return`style="background-image:url(${p})${c}"`};
 const FADE='linear-gradient(90deg,#0000,#000 13%,#000 87%,#0000)',FADV='linear-gradient(#0000,#000 13%,#000 87%,#0000)',soft=(w,h)=>{const m=w<.999?FADE:h<.999?FADV:'none';return`-webkit-mask-image:${m};mask-image:${m}`};
 const ends=(p,l,t,w,h)=>{const q=v=>(v*100).toFixed(2)+'%',f=.14,b=`background-image:url(${p});background-repeat:no-repeat;`,X=w<.999;return[0,1].map(e=>{if(X){const a=e?l+w*(1-f):-.1,z=(e?1.1:l+w*f)-a;return b+`left:${q(a)};width:${q(z)};top:${q(t-.04)};height:${q(h+.08)};background-size:3000% 100%;background-position:${e?100:0}% 0`}const a=e?t+h*(1-f):-.06,z=(e?1.06:t+h*f)-a;return b+`top:${q(a)};height:${q(z)};left:${q(l-.02)};width:${q(w+.04)};background-size:100% 3000%;background-position:0 ${e?100:0}%`})};
-const lay=(t,R)=>{const p=PH.get(t.covers?.trip);if(!p||!okPos(t.pos)||t.pos.z>=.999)return[bg(t,R),''];const{x,y,ar}=t.pos,z=Math.max(t.pos.z,fit(ar,R)),w=(R>ar?1:ar/R)*z,h=w*R/ar,o=(m,v)=>Math.min(Math.max(0,1-v),Math.max(Math.min(0,1-v),.5-m*v))*100;return[`style="background:#111"`,`${ends(p,o(x,w)/100,o(y,h)/100,w,h).map(c=>`<i class="bl nb" style="${c}"></i><i class="bl" style="${c}"></i>`).join('')}<i class="fg" style="left:${o(x,w).toFixed(2)}%;top:${o(y,h).toFixed(2)}%;width:${(w*100).toFixed(2)}%;height:${(h*100).toFixed(2)}%;background:url(${p}) center/100% 100%;${soft(w,h)}"></i>`]};
+const lay=(t,R)=>{const p=PH.get(t.covers?.trip);if(!p||!okPos(t.pos)||t.pos.z>=.999||t.pos.ar>1)return[bg(t,R),''];const{x,y,ar}=t.pos,z=Math.max(t.pos.z,fit(ar,R)),w=(R>ar?1:ar/R)*z,h=w*R/ar,o=(m,v)=>Math.min(Math.max(0,1-v),Math.max(Math.min(0,1-v),.5-m*v))*100;return[`style="background:#111"`,`${ends(p,o(x,w)/100,o(y,h)/100,w,h).map(c=>`<i class="bl nb" style="${c}"></i><i class="bl" style="${c}"></i>`).join('')}<i class="fg" style="left:${o(x,w).toFixed(2)}%;top:${o(y,h).toFixed(2)}%;width:${(w*100).toFixed(2)}%;height:${(h*100).toFixed(2)}%;background:url(${p}) center/100% 100%;${soft(w,h)}"></i>`]};
 /* 아이폰은 켜지는 순간 시계 자리 높이를 0으로 알려 줄 때가 있다. 재는 칸을 남겨 두고 바뀌면 다시 그린다 */
 const SE=(()=>{const e=document.createElement('div');e.style.cssText='position:fixed;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';document.body.append(e);return e})();let SAT=SE.offsetHeight;
 const cardR=()=>(Math.min(640,innerWidth)-32)/150;
