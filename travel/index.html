@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Travel</title>
 <meta name="claude:search" content="일정과 돈을 따로 적는 한국어 여행 앱. 날짜를 누르면 그날 것만 나오고, 엔화 지출 합계와 남은 현금이 계산된다. 가고 싶은 곳을 날짜에 넣고 쇼핑을 체크한다. 까만 바탕에 파란색 하나만 쓴 단순한 화면이고 여행마다 사진을 큰 카드로 보여준다. 여행 일정표, 여행 가계부라고도 부른다.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
 :root{color-scheme:dark;--bg:#0f0f10;--card:#1c1c1e;--line:#2c2c2f;--ink:#f0f0f0;--dim:#9c9ca1;--sky:#449fd8;--blue:#1c1c1e}
 *{box-sizing:border-box;min-width:0}
@@ -204,7 +204,7 @@ dialog:has(.keys){padding:0!important}
 .pm .cats{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:4px;overflow:visible;margin:0 0 12px!important;padding:4px!important;background:#242427;border-radius:16px}
 .pm .cats span{display:grid;justify-items:center;gap:1px;background:none;padding:7px 0 6px;font-size:13px;border-radius:12px;color:#d6d6d9}.pm .cats .ico{font-size:25px;line-height:1.25;margin:0}
 .pm .cats input:checked+span{background:#f0f0f0;color:#06151f}
-.keys{display:grid;grid-template-columns:repeat(3,1fr) 1.05fr;gap:4px;background:#232326;padding:8px 10px calc(10px + env(safe-area-inset-bottom));flex:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.keys{display:grid;grid-template-columns:repeat(3,1fr) 1.05fr;gap:4px;background:#232326;padding:8px 10px calc(10px + env(safe-area-inset-bottom));flex:none;user-select:none;-webkit-user-select:none}
 .keys button{height:clamp(44px,7.4dvh,62px);border-radius:14px;font-size:27px;font-weight:500;display:grid;place-items:center;padding:0}.keys button:active{background:#3c3c41}
 .keys .op{color:#7cc0ec}.keys .ok{background:var(--sky);color:#06151f;font-size:18px;font-weight:800}
 .keys svg{width:27px;height:27px}
@@ -248,6 +248,13 @@ nav::after,.hb::after{content:'';position:absolute;left:0;right:0;top:100%;heigh
 /* 창 고정: 옆으로는 안 움직이고, 길 때만 안쪽이 위아래로 밀린다 */
 html:has(dialog[open]){overflow:hidden}
 dialog{overflow:hidden auto;overscroll-behavior:none;touch-action:pan-y}dialog::backdrop{touch-action:none}.pm{overflow:hidden auto;overscroll-behavior:none}.pm fieldset{overscroll-behavior:none;touch-action:pan-x pan-y}
+/* 1.2.0 */
+*{touch-action:pan-x pan-y}
+.flg{font-style:normal}
+.sts .sw:first-child{border-top:0}button.sth{width:100%;color:var(--dim)}.sth .plb{font-style:normal}
+.sts .str{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:2px}.str .ico{font-size:18px;line-height:1.35;grid-row:1/3;margin:0}
+.tl.st .ev{background:#29263f}.tl.st .ev .dim,.ln.st em{color:#b9b2ff!important}
+.ln.st{background:#29263f;border-radius:9px;padding:5px 9px;margin:2px 0 5px -9px}
 </style>
 <dialog id="sheet"><form id="sheetForm" novalidate></form></dialog>
 <div id="toast" role="status" hidden></div>
@@ -309,7 +316,7 @@ const net=(t,f,m)=>yen(total(t,f),m);
 const PLS='<svg class="pls" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const fresh=()=>({v:1,trips:[]});
 const valid=o=>o&&o.v===1&&Array.isArray(o.trips)&&o.trips.every(t=>t&&typeof t.id==='string'&&/^[\w]+$/.test(t.id)&&['moves','stays','spend','plan','places','shops','buy'].every(k=>Array.isArray(t[k])));
-const VER='1.1.0',NOTE='지갑, 일정, 숙소가 더 편해졌어요'; /* 고칠 때마다 번호와 한 줄을 바꾼다 */
+const VER='1.2.0',NOTE='화면이 안 커지고, 밀면 방금 본 날로 가요'; /* 고칠 때마다 번호와 한 줄을 바꾼다 */
 const newVer=had=>{let v;try{v=localStorage.getItem('francis-travel-ver');localStorage.setItem('francis-travel-ver',VER)}catch{return}if(had&&v!==VER)setTimeout(()=>toast(VER+' 업데이트 · '+NOTE),700)};
 let S,canSave=true,timer;const HAD=(()=>{try{return!!localStorage.getItem(KEY)}catch{return false}})();
 try{const o=JSON.parse(localStorage.getItem(KEY));S=valid(o)?o:fresh()}catch{S=fresh()}
@@ -390,10 +397,10 @@ const V={
   const ev=o=>{const st=o.k==='stay';return`<div class="tl${st?' st':''}">${st?'':`<time>${esc(o.time)}</time>`}${sw(o.k,o.id,`<div class="ev" style="--e:'${o.e}'"><button class="main" data-a="see" data-k="${o.k}" data-v="${o.id}">${st?`<span class="dim">${esc(o.s)}</span>`:''}<b>${esc(o.n)}</b>${o.s&&!st?`<span class="dim">${esc(o.s)}</span>`:''}</button>${link(o.l)}${o.q?map(o.q,o.n):''}</div>`)}</div>`};
   const add=(a,l,x='')=>`<button class="plb" data-a="${a}" ${x} aria-label="${l} 적기">${PLS}</button>`;
   if(d<0){const fl=moves(t).filter(isFly),go1=fl[0],back=fl.length>1?fl.at(-1):null,nn=nights(t),td=todayDay(t);
-   const tile=(m,l,dy)=>{const sub=m&&[m.no,late(t,m)&&late(t,m)+' 도착'].filter(Boolean).map(esc).join(' · ');return`<button ${m?`data-a="see" data-k="move" data-v="${m.id}"`:`data-a="move" data-by="비행기" data-day="${dy}"`} aria-label="${l}${m?.time?'':' 적기'}"><span><i class="ico" aria-hidden="true">✈️</i>${l}</span><b class="num">${m?.time?esc(m.time)+(m.arr?`<i>→</i>${esc(m.arr)}`:''):PLS}</b>${sub?`<small>${sub}</small>`:''}</button>`};
+   const tile=(m,l,dy,c)=>{const f=t.country!=='한국'&&CTRY[c]?.f;const sub=m&&[m.no,late(t,m)&&late(t,m)+' 도착'].filter(Boolean).map(esc).join(' · ');return`<button ${m?`data-a="see" data-k="move" data-v="${m.id}"`:`data-a="move" data-by="비행기" data-day="${dy}"`} aria-label="${l}${m?.time?'':' 적기'}"><span><i class="ico" aria-hidden="true">✈️</i>${l}${f?` <i class="flg" aria-hidden="true">${f}</i>`:''}</span><b class="num">${m?.time?esc(m.time)+(m.arr?`<i>→</i>${esc(m.arr)}`:''):PLS}</b>${sub?`<small>${sub}</small>`:''}</button>`};
    const A0=t.start&&D(t.start),B0=t.end&&D(t.end),ttl=nn===null?`<span>전체 일정</span><strong>${n}일</strong>`:`<span>${A0.getFullYear()}년${A0.getFullYear()!==B0.getFullYear()?` ~ ${B0.getFullYear()}년`:''}</span><strong>${span(t,1,nn+1)} <small>(${nn?`${nn}박 ${nn+1}일`:'당일'})</small></strong>`;
    const day1=i=>{const L=items(t,i),st=L.filter(o=>o.k==='stay'),r=L.filter(o=>o.k!=='stay');return[...st,...r.slice(0,5)].map(o=>`<span class="ln${o.k==='stay'?' st':''}">${o.k==='stay'?'':`<time>${esc(o.time)}</time>`}<i aria-hidden="true">${o.e}</i><span>${esc(o.n)}${o.k==='stay'?`<em>${o.s}</em>`:''}</span></span>`).join('')+(r.length>5?`<span class="ln dim">${r.length-5}개 더</span>`:'')||'<span class="ln dim">비어 있어요</span>'};
-   return`<div class="sum ttl"><div>${ttl}</div></div><div class="two pl">${tile(go1,'가는 편',1)}${tile(back,'오는 편',lastDay(t))}</div><section class="left sts"><div class="sth"><span><i class="ico" aria-hidden="true">🏨</i>숙소</span>${add('stay','숙소')}</div>${stays(t).map(h=>sw('stay',h.id,`<button class="str" data-a="see" data-k="stay" data-v="${h.id}"><b>${stayName(h)}</b><small>${span(t,dn(t,h.inDay),so(t,h))}</small></button>`)).join('')}</section><h2 class="sec">날짜별</h2><div class="days dv">${Array.from({length:n},(_,i)=>`<button class="gh" data-a="day" data-v="${i+1}"><span class="dl"><span class="dt">${dname(t,i+1)}${td===i+1?'<em>오늘</em>':''}</span>${day1(i+1)}</span></button>`).join('')}</div>`}
+   return`<div class="sum ttl"><div>${ttl}</div></div><div class="two pl">${tile(go1,'가는 편',1,t.country)}${tile(back,'오는 편',lastDay(t),'한국')}</div><section class="left sts">${t.stays.length?'':`<button class="sth" data-a="stay" aria-label="숙소 적기"><span><i class="ico" aria-hidden="true">🏨</i>숙소</span><i class="plb">${PLS}</i></button>`}${stays(t).map(h=>sw('stay',h.id,`<button class="str" data-a="see" data-k="stay" data-v="${h.id}"><i class="ico" aria-hidden="true">🏨</i><b>${stayName(h)}</b><small>${span(t,dn(t,h.inDay),so(t,h))}</small></button>`)).join('')}</section><h2 class="sec">날짜별</h2><div class="days dv">${Array.from({length:n},(_,i)=>`<button class="gh" data-a="day" data-v="${i+1}"><span class="dl"><span class="dt">${dname(t,i+1)}${td===i+1?'<em>오늘</em>':''}</span>${day1(i+1)}</span></button>`).join('')}</div>`}
   if(!d){const li=(l,k,f)=>l.map(x=>sw(k,x.id,`<button class="gh" data-a="see" data-k="${k}" data-v="${x.id}">${f(x)}</button>`)).join(''),nx=(e,n,m)=>`<span class="nx"><i aria-hidden="true">${e}</i><span>${n}<small>${m}</small></span></span>`;
    return`<div class="dayh"><div><h1>여행 준비</h1></div></div><h2 class="sec s1">비행기, 이동</h2>${t.moves.length?`<div class="days">${li(moves(t),'move',m=>nx(MV[mv(m)],esc(m.what),[dname(t,dn(t,m.day)),esc(m.no)].filter(Boolean).join(' · '))+`<span class="r num"><b>${esc(m.time||'')}</b>${m.arr?`<small>→ ${late(t,m)} ${esc(m.arr)}</small>`:''}</span>`)}</div>`:''}<button class="add" data-a="move">+ 이동</button><h2 class="sec s1">숙소</h2>${t.stays.length?`<div class="days">${li(stays(t),'stay',h=>nx(ICO.호텔,stayName(h),span(t,dn(t,h.inDay),so(t,h))))}</div>`:''}<button class="add" data-a="stay">+ 숙소</button>`}
   return`<div class="dayh"><div><h1>${dname(t,d)}</h1><span class="dim">${t.start?'DAY '+d:''}</span></div></div>${items(t,d).map(ev).join('')||'<p class="empty">아직 비어 있어요.<br>아래 + 를 눌러 적어보세요.</p>'}`},
@@ -410,7 +417,12 @@ const V={
  buy(t){return''+t.shops.map((s,i)=>{const l=t.buy.filter(x=>x.shop===s).sort((a,b)=>!!a.done-!!b.done);const o0=isOpen(t,'b:'+s,false);return`<section class="shop"><div class="sh"><button class="sn" data-a="fold" data-k="b:${esc(s)}" data-o="${o0?0:1}" aria-expanded="${o0}">${CV}${esc(s)}${l.length?`<small class="num">${l.filter(x=>x.done).length}/${l.length}</small>`:''}</button><button class="sp" data-a="addbuy" data-s="${i}" aria-label="${esc(s)}에 적기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>${o0?l.map(x=>sw('buy',x.id,`<div class="item ${x.done?'done':''}"><input type="checkbox" id="c${x.id}" aria-label="${esc(x.name)} 샀음" data-v="${x.id}" ${x.done?'checked':''}>${thumb(x)}<button class="main" data-a="see" data-k="buy" data-v="${x.id}"><b>${esc(x.name)}</b><span class="dim">${esc([x.price&&yen(x.price),(x.memo||'').split('\n')[0]].filter(Boolean).join(' · '))}</span></button>${link(x.link)}</div>`)).join('')+`<button class="rn" data-a="shop" data-s="${i}">가게 이름 바꾸기</button>`:''}</section>`}).join('')+'<button class="add" data-a="shop">+ 가게</button>'}
 };
 const strip=(t,s)=>{const m=s==='money',d=m?monDay(t):curDay(t),a=m?'mday':'day',b=(i,top,big)=>`<button class="${i===d?'on':''}" aria-pressed="${i===d}" data-a="${a}" data-v="${i}">${top}<b>${big}</b></button>`;return`<div class="strip" data-s="${s}">${b(-1,'전체','A')}${b(0,'준비','P')}${Array.from({length:dayCount(t)},(_,i)=>b(i+1,t.start?WK[dd(t,i+1).getDay()]:'DAY',t.start?dd(t,i+1).getDate():i+1)).join('')}</div>`};
-const draw=()=>{SAT=SE.offsetHeight;opn=null;sd=null;const{t,s}=route();if(!t){app.innerHTML=home();return}const old=app.querySelector(`.strip[data-s=${s}]`)?.scrollLeft;
+/* 지금 보는 날을 기록에 붙여 둔다. 화면 끝에서 밀면 방금 본 날로 돌아간다 */
+const DAYS={day:[cd,curDay],money:[md,monDay]};
+const mark=(t,s)=>{const k=DAYS[s];if(t&&k&&history.state?.d!==k[1](t))try{history.replaceState({d:k[1](t)},'')}catch{}};
+const toDay=(t,s,v)=>{const k=DAYS[s];mark(t,s);if(k[1](t)!==v){k[0][t.id]=v;try{history.pushState({d:k[1](t)},'')}catch{}}draw();scrollTo(0,0)};
+addEventListener('popstate',e=>{const{t,s}=route(),d=e.state?.d;if(!t||!DAYS[s]||d===undefined)return;DAYS[s][0][t.id]=d;draw();scrollTo(0,0)});
+const draw=()=>{SAT=SE.offsetHeight;opn=null;sd=null;const{t,s}=route();mark(t,s);if(!t){app.innerHTML=home();return}const old=app.querySelector(`.strip[data-s=${s}]`)?.scrollLeft;
  const inn=lay({...t,pos:okPos(t.pos2)?t.pos2:t.pos},innerWidth/(210+SAT)),p=PH.get(t.covers?.trip),hd=(m)=>`<div class="hd"><button class="bk" data-a="go" data-v="" aria-label="첫 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></button>${m}<span></span></div>`;
  app.innerHTML=`${p?`<div class="ban" ${inn[0]}>${inn[1]&&inn[1]+'<i class="shd"></i>'}${hd('')}<p><b>${esc(t.name)}${flag(t)?`<small>${flag(t)}</small>`:''}</b><span>${dday(t)}</span></p></div>`:hd(`<b>${esc(t.name)}</b>`)}<div class="top">${s==='day'||s==='money'?strip(t,s):''}</div><main>${V[s](t)}</main><button class="fab" data-a="plus" aria-label="${{day:'일정',money:'지갑',places:'장소',buy:'쇼핑'}[s]} 적기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button><nav><div>${Object.entries(TABS).map(([k,[n,p]])=>`<button class="${k===s?'on':''}" ${k===s?'aria-current="page"':''} data-a="go" data-v="${t.id}-${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${n}</button>`).join('')}</div></nav>`;
  const st=app.querySelector('.strip'),on=st?.querySelector('.on');if(st){if(old!==undefined)st.scrollLeft=old;const l=on.offsetLeft-st.offsetLeft;if(l<st.scrollLeft||l+60>st.scrollLeft+st.clientWidth)st.scrollLeft=l-st.clientWidth/2+25}};
@@ -471,8 +483,8 @@ const AMT={k:'amt',get l(){return`금액 (${money().u})`},n:1,p:'1200'},PAY={k:'
 const later=f=>setTimeout(f);
 const A={
  go:(t,d)=>go(d.v),
- day(t,d){cd[t.id]=+d.v;if(route().s==='day')draw();else go(t.id+'-day');scrollTo(0,0)},
- mday(t,d){md[t.id]=+d.v;draw();scrollTo(0,0)},
+ day(t,d){if(route().s==='day')return toDay(t,'day',+d.v);cd[t.id]=+d.v;go(t.id+'-day');scrollTo(0,0)},
+ mday(t,d){toDay(t,'money',+d.v)},
  flt(t,d){flt=d.v;draw()},
  trip(_,d){const t=S.trips.find(x=>x.id===d.v);ask(t?'여행 수정':'새 여행',[...(t?[{k:'pic',y:'photo'}]:[]),{k:'name',l:'여행 이름',p:'예: 고베'},{k:'country',l:'나라 (이름을 적으면 알아서 골라져요)',y:'sel'},{k:'start',l:'가는 날',y:'date'},{k:'end',l:'오는 날',y:'date'},...(t?[]:[{k:'pic',y:'photo'}]),{k:'pos',y:'none'},{k:'pos2',y:'none'}],t?{...t,pic:t.covers?.trip}:{},{crop:t?{pos:t.pos,pos2:t.pos2,name:t.name,sub:flag(t),dd:dday(t)}:{},check:r=>!r.name?'여행 이름을 적어주세요.':!!r.start!==!!r.end?'가는 날과 오는 날을 둘 다 넣어주세요.':r.start>r.end?'오는 날이 가는 날보다 빨라요.':r.start&&gap(D(r.start),D(r.end))>59?'60일까지만 만들 수 있어요.':'',ok:r=>{const{pic,pos,pos2,...q}=r;let n=t;if(t){const o=t.country;if(o&&q.country&&o!==q.country)t.moves.forEach(m=>{if(m.what==='한국 → '+o)m.what='한국 → '+q.country;if(m.what===o+' → 한국')m.what=q.country+' → 한국'});Object.assign(t,q)}else{n=newTrip(q.name,q.start,q.end,q.country);S.trips.push(n);later(()=>go(n.id))}(n.covers??={}).trip=pic;let z=null;try{z=JSON.parse(pos)}catch{}if(pic&&okPos(z))n.pos=z;else delete n.pos;let y=null;try{y=JSON.parse(pos2)}catch{}if(pic&&okPos(y))n.pos2=y;else delete n.pos2},del:t&&(()=>{S.trips.splice(S.trips.indexOf(t),1);go('')})})},
  plus(t){const s=route().s;if(s==='places')return A.place(t,{});if(s==='buy')return A.buy(t,{});if(s==='money')return A.spend(t,{});const d=curDay(t);if(d>0)return A.plan(t,{});cur=null;form.innerHTML=`<h2>무엇을 추가할까요?</h2><div class="menu">${[...(d<0?[['plan','일정','구경, 식사']]:[]),['move','이동','비행기, 버스, 지하철'],['stay','숙소','호텔']].map(([k,n,m])=>`<button type="button" data-m="${k}">${n}<small>${m}</small></button>`).join('')}</div><div class="act"><button type="button" data-b="no">취소</button></div>`;sheet.showModal()},
@@ -519,6 +531,9 @@ app.addEventListener('pointermove',e=>{if(!sd||e.pointerId!==sd.id)return;const 
 for(const n of['pointerup','pointercancel'])app.addEventListener(n,e=>{if(!sd||e.pointerId!==sd.id)return;const{w,on,b}=sd,x=sd.n??b;sd=null;if(!on)return;slid=true;w.classList.remove('drag');if(n==='pointercancel'?b:x<-SWW*(b?.7:.35)){opn=w;w.classList.add('open');swSet(w,-SWW)}else{opn=w;w.classList.add('open');swShut()}});
 app.addEventListener('click',e=>{if(e.target.closest('.swd')&&!slid)return;if(slid||opn){e.preventDefault();e.stopPropagation();if(!slid)swShut();slid=false}},true);
 addEventListener('scroll',()=>{if(opn)swShut()},{passive:true});
+/* 두 손가락으로 벌려도 화면이 안 커진다. 사진 맞추는 칸은 그대로 된다 */
+for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable&&!e.target.closest?.('#cr'))e.preventDefault()},{passive:false});
 /* 창이 떠 있을 때 손가락으로 창이나 뒤 화면을 끌지 못하게 한다 */
 let tc=null;
 addEventListener('touchstart',e=>{tc=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,ok:null}:null},{passive:true});
