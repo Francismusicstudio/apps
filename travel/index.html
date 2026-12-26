@@ -316,7 +316,7 @@ const net=(t,f,m)=>yen(total(t,f),m);
 const PLS='<svg class="pls" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const fresh=()=>({v:1,trips:[]});
 const valid=o=>o&&o.v===1&&Array.isArray(o.trips)&&o.trips.every(t=>t&&typeof t.id==='string'&&/^[\w]+$/.test(t.id)&&['moves','stays','spend','plan','places','shops','buy'].every(k=>Array.isArray(t[k])));
-const VER='1.3.0',NOTE='좌우로 밀면 날짜가 넘어가요'; /* 고칠 때마다 번호와 한 줄을 바꾼다 */
+const VER='1.4.0',NOTE='지갑, 일정을 한 번 더 누르면 전체로 가요'; /* 고칠 때마다 번호와 한 줄을 바꾼다 */
 const newVer=had=>{let v;try{v=localStorage.getItem('francis-travel-ver');localStorage.setItem('francis-travel-ver',VER)}catch{return}if(had&&v!==VER)setTimeout(()=>toast(VER+' 업데이트 · '+NOTE),700)};
 let S,canSave=true,timer;const HAD=(()=>{try{return!!localStorage.getItem(KEY)}catch{return false}})();
 try{const o=JSON.parse(localStorage.getItem(KEY));S=valid(o)?o:fresh()}catch{S=fresh()}
@@ -420,8 +420,10 @@ const strip=(t,s)=>{const m=s==='money',d=m?monDay(t):curDay(t),a=m?'mday':'day'
 /* 지금 보는 날을 기록에 붙여 둔다. 화면 끝에서 밀면 방금 본 날로 돌아간다 */
 const DAYS={day:[cd,curDay],money:[md,monDay]};
 const mark=(t,s)=>{const k=DAYS[s];if(t&&k&&history.state?.d!==k[1](t))try{history.replaceState({d:k[1](t)},'')}catch{}};
-const toDay=(t,s,v)=>{const k=DAYS[s];mark(t,s);if(k[1](t)!==v){k[0][t.id]=v;try{history.pushState({d:k[1](t)},'')}catch{}}draw();scrollTo(0,0)};
-addEventListener('popstate',e=>{const{t,s}=route(),d=e.state?.d;if(!t||!DAYS[s]||d===undefined)return;DAYS[s][0][t.id]=d;draw();scrollTo(0,0)});
+const toDay=(t,s,v)=>{const k=DAYS[s];mark(t,s);const o=k[1](t);if(o!==v){k[0][t.id]=v;try{history.pushState({d:k[1](t),p:o},'')}catch{}}draw();scrollTo(0,0)};
+let popped=null;
+const toPrev=(t,s,v,done)=>{const h=history.state,k=DAYS[s],put=()=>{k[0][t.id]=v;try{history.replaceState({d:v,p:h?.p===v?undefined:h?.p},'')}catch{}draw();scrollTo(0,0);done()};if(h?.p!==v)return put();popped=done;history.back();setTimeout(()=>{if(popped===done){popped=null;put()}},400)};
+addEventListener('popstate',e=>{const{t,s}=route(),d=e.state?.d;if(!t||!DAYS[s]||d===undefined)return;DAYS[s][0][t.id]=d;draw();scrollTo(0,0);const f=popped;popped=null;f?.()});
 const draw=()=>{SAT=SE.offsetHeight;opn=null;sd=null;const{t,s}=route();mark(t,s);if(!t){app.innerHTML=home();return}const old=app.querySelector(`.strip[data-s=${s}]`)?.scrollLeft;
  const inn=lay({...t,pos:okPos(t.pos2)?t.pos2:t.pos},innerWidth/(210+SAT)),p=PH.get(t.covers?.trip),hd=(m)=>`<div class="hd"><button class="bk" data-a="go" data-v="" aria-label="첫 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></button>${m}<span></span></div>`;
  app.innerHTML=`${p?`<div class="ban" ${inn[0]}>${inn[1]&&inn[1]+'<i class="shd"></i>'}${hd('')}<p><b>${esc(t.name)}${flag(t)?`<small>${flag(t)}</small>`:''}</b><span>${dday(t)}</span></p></div>`:hd(`<b>${esc(t.name)}</b>`)}<div class="top">${s==='day'||s==='money'?strip(t,s):''}</div><main>${V[s](t)}</main><button class="fab" data-a="plus" aria-label="${{day:'일정',money:'지갑',places:'장소',buy:'쇼핑'}[s]} 적기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button><nav><div>${Object.entries(TABS).map(([k,[n,p]])=>`<button class="${k===s?'on':''}" ${k===s?'aria-current="page"':''} data-a="go" data-v="${t.id}-${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${n}</button>`).join('')}</div></nav>`;
@@ -482,7 +484,7 @@ const P2C={식사:'식비',카페:'식비',쇼핑:'쇼핑',구경:'입장료',�
 const AMT={k:'amt',get l(){return`금액 (${money().u})`},n:1,p:'1200'},PAY={k:'pay',l:'결제',o:['현금','카드']},CT={k:'cat',l:'분류',o:Object.keys(CAT),c:CAT},hasAmt=r=>!r.amt?'금액을 적어주세요.':!r.pay?'현금인지 카드인지 눌러주세요.':'';
 const later=f=>setTimeout(f);
 const A={
- go:(t,d)=>go(d.v),
+ go(t,d){const s=route().s,k=DAYS[s];if(!t||!k||d.v!==t.id+'-'+s)return go(d.v);if(k[1](t)===-1)scrollTo(0,0);else toDay(t,s,-1)},
  day(t,d){if(route().s==='day')return toDay(t,'day',+d.v);cd[t.id]=+d.v;go(t.id+'-day');scrollTo(0,0)},
  mday(t,d){toDay(t,'money',+d.v)},
  flt(t,d){flt=d.v;draw()},
@@ -535,7 +537,7 @@ addEventListener('scroll',()=>{if(opn)swShut()},{passive:true});
 let ds=null;const EDGE=30;
 addEventListener('touchstart',e=>{ds=null;const{t,s}=route(),p=e.touches[0],el=e.target;if(e.touches.length>1||!t||!DAYS[s]||sheet.open||slid||opn||p.clientX<EDGE||p.clientX>innerWidth-EDGE||el.closest?.('.strip,nav,.fab,#toast,dialog'))return;ds={t,s,x:p.clientX,y:p.clientY,row:!!el.closest?.('.sw'),m:app.querySelector('main'),on:false,dx:0}},{passive:true});
 addEventListener('touchmove',e=>{if(!ds)return;if(e.touches.length>1){dsEnd(false);return}const p=e.touches[0],dx=p.clientX-ds.x,dy=p.clientY-ds.y;if(!ds.on){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(Math.abs(dx)<Math.abs(dy)*1.3||(ds.row&&dx<0)){ds=null;return}ds.on=true}if(e.cancelable)e.preventDefault();ds.dx=dx;const v=DAYS[ds.s][1](ds.t),end=dx<0?v>=dayCount(ds.t):v<=-1;ds.m.style.transform=`translateX(${dx*(end?.2:.8)}px)`},{passive:false});
-const dsEnd=ok=>{if(!ds)return;const{t,s,m,on,dx}=ds;ds=null;if(!on)return;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,slide=(el,from)=>{if(!calm)el.animate?.([{transform:`translateX(${from}px)`},{transform:'none'}],{duration:220,easing:'ease-out'})},v=DAYS[s][1](t),n=v+(dx<0?1:-1);m.style.transform='';if(ok&&Math.abs(dx)>=50&&n>=-1&&n<=dayCount(t)){toDay(t,s,n);slide(app.querySelector('main'),dx<0?innerWidth*.6:-innerWidth*.6)}else slide(m,dx*.5)};
+const dsEnd=ok=>{if(!ds)return;const{t,s,m,on,dx}=ds;ds=null;if(!on)return;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,slide=(el,from)=>{if(!calm)el.animate?.([{transform:`translateX(${from}px)`},{transform:'none'}],{duration:220,easing:'ease-out'})},v=DAYS[s][1](t),n=v+(dx<0?1:-1);if(ok&&Math.abs(dx)>=50&&n>=-1&&n<=dayCount(t)){const done=()=>slide(app.querySelector('main'),dx<0?innerWidth*.6:-innerWidth*.6);if(dx<0){toDay(t,s,n);done()}else toPrev(t,s,n,done)}else{m.style.transform='';slide(m,dx*.5)}};
 addEventListener('touchend',()=>dsEnd(true));addEventListener('touchcancel',()=>dsEnd(false));
 /* 두 손가락으로 벌려도 화면이 안 커진다. 사진 맞추는 칸은 그대로 된다 */
 for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
