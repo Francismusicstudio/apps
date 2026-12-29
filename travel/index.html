@@ -20,7 +20,7 @@ main{max-width:640px;margin:0 auto;padding:0 16px 170px}
 .num{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<meta name="robots" content="noindex"><meta name="theme-color" content="#0f0f10"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Travel"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-512.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0f0f10"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Travel"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="sun-180.png"><link rel="icon" href="sun-512.png"><link rel="manifest" href="app.webmanifest">
 </head>
 <body>
 <style>
@@ -316,7 +316,7 @@ const net=(t,f,m)=>yen(total(t,f),m);
 const PLS='<svg class="pls" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const fresh=()=>({v:1,trips:[]});
 const valid=o=>o&&o.v===1&&Array.isArray(o.trips)&&o.trips.every(t=>t&&typeof t.id==='string'&&/^[\w]+$/.test(t.id)&&['moves','stays','spend','plan','places','shops','buy'].every(k=>Array.isArray(t[k])));
-const VER='1.4.0',NOTE='지갑, 일정을 한 번 더 누르면 전체로 가요'; /* 고칠 때마다 번호와 한 줄을 바꾼다 */
+const VER='1.4.1',NOTE='앱 그림을 바꿨어요'; /* 고칠 때마다 번호와 한 줄을 바꾼다 */
 const newVer=had=>{let v;try{v=localStorage.getItem('francis-travel-ver');localStorage.setItem('francis-travel-ver',VER)}catch{return}if(had&&v!==VER)setTimeout(()=>toast(VER+' 업데이트 · '+NOTE),700)};
 let S,canSave=true,timer;const HAD=(()=>{try{return!!localStorage.getItem(KEY)}catch{return false}})();
 try{const o=JSON.parse(localStorage.getItem(KEY));S=valid(o)?o:fresh()}catch{S=fresh()}
