@@ -3,9 +3,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob: 'self'; style-src 'unsafe-inline'; img-src 'self' blob: data:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="라무네 사진관">
-<meta name="theme-color" content="#3a3b3d"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json"><title>라무네 사진관</title>
+<meta name="theme-color" content="#000000"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json"><title>라무네 사진관</title>
 <style>
-:root{--ink:#f1f4f6;--mut:#a9b0b6;--acc:#4cc3ea;--on:#06222e;--bg:#3a3b3d;--pan:#2b2c2e;--line:#4c4e51;--trk:#5c5f63}
+:root{--ink:#f1f4f6;--mut:#a9b0b6;--acc:#4cc3ea;--on:#06222e;--bg:#000;--pan:#121213;--line:#2c2d2f;--trk:#47494c}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;background:var(--bg);touch-action:none}
 body{font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);word-break:keep-all;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
@@ -17,10 +17,11 @@ button:focus-visible,.bar:focus-visible{outline:2px solid var(--acc);outline-off
 .go{background:var(--acc);color:var(--on);border-radius:999px}#top .go{justify-self:end;padding:0 20px;min-height:38px}
 #stage{grid-area:stage;position:relative;overflow:hidden;touch-action:none}#cv{position:absolute;inset:0;width:100%;height:100%}
 #empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px;color:var(--mut);font-size:15px;line-height:1.5}#empty .go{padding:15px 30px;font-size:17px}
+#edge{position:absolute;box-sizing:border-box;border:6px solid var(--trk);pointer-events:none}
 #frame{position:absolute;border:2px solid #fff;pointer-events:none;background:linear-gradient(90deg,transparent calc(33.33% - .5px),#fff9 0,#fff9 calc(33.33% + .5px),transparent 0,transparent calc(66.67% - .5px),#fff9 0,#fff9 calc(66.67% + .5px),transparent 0),linear-gradient(transparent calc(33.33% - .5px),#fff9 0,#fff9 calc(33.33% + .5px),transparent 0,transparent calc(66.67% - .5px),#fff9 0,#fff9 calc(66.67% + .5px),transparent 0)}
 #ring{position:absolute;transform:translate(-50%,-50%);border:2px dashed #fffc;border-radius:50%;pointer-events:none}#ring:before,#ring:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 5px #000a}#ring:before{right:-9px;top:calc(50% - 8px)}#ring:after{bottom:-9px;left:calc(50% - 8px)}
 #tag{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#000a;font-size:14px;font-weight:700;padding:7px 14px;border-radius:99px;pointer-events:none}
-#nav{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:center;background:#000a;border-radius:99px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}#nav button{width:44px;height:36px;font-size:20px;line-height:1}
+#nav{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:center;background:#000a;border-radius:99px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}#nav button{width:44px;height:32px;font-size:20px;line-height:1}
 #panel{grid-area:panel;background:var(--pan);padding:12px max(16px,calc(50vw - 320px)) max(10px,calc(env(safe-area-inset-bottom) - 8px))}.none #panel{pointer-events:none}.none #pages{opacity:.35}
 #pages{display:grid}.pg{grid-area:1/1;visibility:hidden;display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0}.pg.on{visibility:visible}
 #grp{display:flex;background:var(--bg);border-radius:11px;padding:3px}#grp button{flex:1;height:32px;border-radius:9px;color:var(--mut);font-size:14px}#grp .on{background:var(--trk);color:var(--ink)}
@@ -44,7 +45,7 @@ button:focus-visible,.bar:focus-visible{outline:2px solid var(--acc);outline-off
 </style></head><body class="none">
 <div id="app">
 <header id="top"><button id="add">사진 넣기</button><h1>라무네 사진관</h1><button id="save" class="go" disabled>저장</button></header>
-<main id="stage"><canvas id="cv" hidden aria-label="사진"></canvas><div id="frame" hidden></div><div id="ring" hidden></div><div id="tag" hidden>원본</div>
+<main id="stage"><canvas id="cv" hidden aria-label="사진"></canvas><div id="edge" hidden></div><div id="frame" hidden></div><div id="ring" hidden></div><div id="tag" hidden>원본</div>
 <div id="empty"><button id="add2" class="go">사진 넣기</button><p>여러 장 골라도 돼<br>사진은 이 기기 밖으로 안 나가</p></div>
 <div id="nav" hidden><button id="pv" aria-label="앞 사진">‹</button><span id="cnt"></span><button id="nx" aria-label="다음 사진">›</button></div></main>
 <section id="panel"><div id="pages">
@@ -452,7 +453,7 @@ function job(p){const c=cropOf(p),v=S.fv[S.f];return{crop:c,kind:S.f,E:S.f==='bw
 
 // ---------- 화면에 그리기 ----------
 const stage=$('#stage'),cv=$('#cv');
-function fit(c){const r=stage.getBoundingClientRect(),pad=r.width>700?14:0;return{vw:r.width,vh:r.height,k:Math.min((r.width-2*pad)/c[2],(r.height-2*pad)/c[3])};}
+function fit(c){const r=stage.getBoundingClientRect(),pad=r.width>700?14:12;return{vw:r.width,vh:r.height,k:Math.min((r.width-2*pad)/c[2],(r.height-2*pad)/c[3])};}
 function view(c){const f=fit(c),d=Math.min(devicePixelRatio||1,3);f.d=d;f.s=f.k*Z.k;f.x=f.vw/2+Z.x;f.y=f.vh/2+Z.y;return f;}
 const toP=(x,y,c)=>{const v=view(c);return[(x-v.x)/v.s+c[2]/2,(y-v.y)/v.s+c[3]/2];};
 function redraw(){if(!raf)raf=requestAnimationFrame(paint);}
@@ -460,6 +461,10 @@ function paint(){raf=0;const p=PH[cur];if(!p||!p.W||busy||!eng.src)return;
  const c=cropOf(p),v=view(c),w=Math.max(1,Math.round(v.vw*v.d)),h=Math.max(1,Math.round(v.vh*v.d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
  const s=v.s*v.d,A=[c[2]/2-v.x*v.d/s,c[3]/2+(h-v.y*v.d)/s],B=[1/s,-1/s];
  try{eng.draw(job(p),null,A,B,w,h,{raw:cmp,crop:menu===3&&!cmp});}catch(e){if(!eng.gl.isContextLost())toast(e.message);}
+ // 사진 둘레 회색 테두리. 화면에만 보이고 저장에는 안 들어간다
+ const ed=$('#edge');ed.hidden=menu===3&&!cmp;ed.style.cssText=`left:${v.x-c[2]*v.s/2-5.5}px;top:${v.y-c[3]*v.s/2-5.5}px;width:${c[2]*v.s+11}px;height:${c[3]*v.s+11}px`;
+ // 장수 알약은 테두리를 안 가리게: 밑에 자리가 있으면 그 가운데, 없으면 사진 안쪽
+ const gap=(v.vh-c[3]*v.k)/2-5.5;$('#nav').style.bottom=(gap>=34?(gap-32)/2:gap+14)+'px';
  const fr=$('#frame');fr.hidden=!(menu===3&&!cmp);if(!fr.hidden){fr.style.cssText=`left:${v.x-c[2]*v.s/2}px;top:${v.y-c[3]*v.s/2}px;width:${c[2]*v.s}px;height:${c[3]*v.s}px`;}
  const rg=$('#ring');rg.hidden=!(menu===2&&S.sw>0&&!cmp);if(!rg.hidden){const q=subOf(p,c),[x,y]=fwd(q[0],q[1],c);rg.style.cssText=`left:${v.x+(x-c[2]/2)*v.s}px;top:${v.y+(y-c[3]/2)*v.s}px;width:${2*q[2]*v.s}px;height:${2*q[3]*v.s}px`;}
  $('#tag').hidden=!cmp;}
@@ -516,7 +521,7 @@ function sliderNote(){$('#lensnote').textContent=S.sw>0?'주인공을 톡 누르
 
 // ---------- 메뉴 ----------
 function setMenu(i){menu=i;if(i===3)Z={k:1,x:0,y:0};$$('#tabs button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i);});$$('.pg').forEach((e,j)=>e.classList.toggle('on',j===i));ui();redraw();if(i===0)setTimeout(thumbs,30);}
-function ui(){const has=cur>=0;document.body.classList.toggle('none',!has);$('#empty').hidden=has;cv.hidden=!has;$('#save').disabled=!has;
+function ui(){const has=cur>=0;document.body.classList.toggle('none',!has);$('#empty').hidden=has;cv.hidden=!has;if(!has)$('#edge').hidden=true;$('#save').disabled=!has;
  $('#nav').hidden=PH.length<2;$('#cnt').textContent=`${cur+1} / ${PH.length}`;
  $$('#grp button').forEach((e,i)=>{e.classList.toggle('on',i===grp);e.setAttribute('aria-pressed',i===grp);});
  $$('.th').forEach(e=>{const on=e.dataset.f===S.f;e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);});
