@@ -343,7 +343,7 @@ const net=(t,f,m)=>yen(total(t,f),m);
 const PLS='<svg class="pls" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const fresh=()=>({v:1,trips:[]});
 const valid=o=>o&&o.v===1&&Array.isArray(o.trips)&&o.trips.every(t=>t&&typeof t.id==='string'&&/^[\w]+$/.test(t.id)&&['moves','stays','spend','plan','places','shops','buy'].every(k=>Array.isArray(t[k])));
-const VER='1.6.0',NOTE='지도를 밤새 사포로 갈았어요. 이제 안 찔려요'; /* 고칠 때마다 번호와 한 줄을 바꾼다 */
+const VER='1.6.1',NOTE='지도에 물감을 쏟았는데 예뻐서 안 닦았어요'; /* 고칠 때마다 번호와 한 줄을 바꾼다 */
 const newVer=had=>{let v;try{v=localStorage.getItem('francis-travel-ver');localStorage.setItem('francis-travel-ver',VER)}catch{return}if(had&&v!==VER)setTimeout(()=>toast(VER+' 업데이트 · '+NOTE),700)};
 let S,canSave=true,timer;const HAD=(()=>{try{return!!localStorage.getItem(KEY)}catch{return false}})();
 try{const o=JSON.parse(localStorage.getItem(KEY));S=valid(o)?o:fresh()}catch{S=fresh()}
@@ -656,14 +656,16 @@ const flyF=(R,u,sp,W,H,m)=>{const i=legAt(R,u),l=R.L[i],p=eas((u-l.t0)/l.d),q=qA
 const camTo=(c,f,k)=>{nearX(c,f.x);c.x+=(f.x-c.x)*k;c.y+=(f.y-c.y)*k;c.s*=Math.pow(f.s/c.s,k)};
 /* 한 장 그리기. z는 글자와 선 크기 */
 const FNT='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+/* 줄 색: 여행마다 차례로 하나씩, 일곱 번째부터 다시 처음 색 (1.6.1) */
+const CLS=['#7fe3c0','#b79dff','#ff8fb8','#ffd27a','#6cc3f7','#ffab73'];
 const paint=(g,W,H,R,cam,o)=>{const z=o.z||1,g0=g.createLinearGradient(0,0,0,H);g0.addColorStop(0,'#0c1a2a');g0.addColorStop(1,'#0b1420');g.fillStyle=g0;g.fillRect(0,0,W,H);
  const X=x=>(x-cam.x)*cam.s+W/2,Y=y=>(y-cam.y)*cam.s+H/2,hw=W/2/cam.s,hh=H/2/cam.s,x0=cam.x-hw,x1=cam.x+hw,y0=cam.y-hh,y1=cam.y+hh;
  g.lineJoin='round';g.lineCap='round';g.fillStyle='#22384c';g.strokeStyle='#36536c';g.lineWidth=1.1*z/cam.s;
  for(const k of[-720,-360,0,360,720])for(const r of landP()){if(r.b+k<x0||r.a+k>x1||r.d<y0||r.c>y1)continue;g.save();g.translate(W/2,H/2);g.scale(cam.s,cam.s);g.translate(k-cam.x,-cam.y);g.fill(r.p);g.stroke(r.p);g.restore()}
  const seg=(l,p,k)=>{const m=(a,b)=>a+(b-a)*p,ax=l.ax+k,cx=l.cx+k,bx=l.bx+k,c1x=m(ax,cx),c1y=m(l.ay,l.cy),c2x=m(cx,bx),c2y=m(l.cy,l.by),ex=m(c1x,c2x),ey=m(c1y,c2y);g.beginPath();g.moveTo(X(ax),Y(l.ay));g.quadraticCurveTo(X(c1x),Y(c1y),X(ex),Y(ey));return[X(ex),Y(ey),Math.atan2(c2y-c1y,c2x-c1x)]};
- const cur=o.u===undefined?-1:legAt(R,o.u),done=o.u===undefined?R.L.length:cur,ct=cur<0?-1:R.L[cur].ti,cl=l=>l.y?'#ffd27a':'#6cc3f7',str=(w,a)=>{g.lineWidth=w*z;g.globalAlpha=a;g.stroke()};
+ const cur=o.u===undefined?-1:legAt(R,o.u),done=o.u===undefined?R.L.length:cur,ct=cur<0?-1:R.L[cur].ti,cl=l=>CLS[l.ti%6],str=(w,a)=>{g.lineWidth=w*z;g.globalAlpha=a;g.stroke()};
  const see=(l,k)=>{const a=Math.min(l.ax,l.bx,l.cx)+k,b=Math.max(l.ax,l.bx,l.cx)+k;return b>=x0&&a<=x1},KS=[-720,-360,0,360,720];
- R.L.forEach((l,i)=>{if(i>=done)return;const hot=l.ti===ct;for(const k of KS)if(see(l,k)){seg(l,1,k);g.strokeStyle=cl(l);if(hot){str(9,.12);str(3.2,.85)}else str(o.thin||2,o.o||.4)}});
+ R.L.forEach((l,i)=>{if(i>=done)return;const hot=l.ti===ct;for(const k of KS)if(see(l,k)){seg(l,1,k);g.strokeStyle=cl(l);if(hot){str(9,.12);str(3.2,.85)}else str(o.thin||2.2,o.o||.65)}});
  let pl=null;if(cur>=0){const l=R.L[cur],p=eas((o.u-l.t0)/l.d);for(const k of KS)if(see(l,k)){const e=seg(l,p,k);g.strokeStyle=cl(l);str(15,.1);str(9,.18);str(3.6,1);if(!pl||Math.abs(e[0]-W/2)<Math.abs(pl[0]-W/2))pl=[...e,p,l]}}
  g.globalAlpha=1;
  /* 도시: 갈 때마다 조금씩 커지고 밝아진다 */
@@ -674,7 +676,7 @@ const paint=(g,W,H,R,cam,o)=>{const z=o.z||1,g0=g.createLinearGradient(0,0,0,H);
  for(const f of o.rip||[]){const[x,y]=px(f.c),q=f.p,big=f.big;for(const w of big?[0,.18,.36]:[0]){const s=Math.min(1,Math.max(0,(q-w)/(1-w)));if(s<=0||s>=1)continue;g.globalAlpha=(1-s)*(big?.9:f.a);g.strokeStyle=big?'#ffe3a8':'#bfe6ff';g.lineWidth=(big?3.4:2.4)*z*(1-s*.6);g.beginPath();g.arc(x,y,(8+(big?78:34)*Math.sqrt(s))*z,0,7);g.stroke()}g.globalAlpha=1}
  if(o.lab!==false){const F=o.fs||15;g.font=`700 ${F*z}px ${FNT}`;g.textBaseline='middle';g.lineJoin='round';const B=[],hit=b=>B.some(q=>b[0]<q[2]&&q[0]<b[2]&&b[1]<q[3]&&q[1]<b[3]);for(const l of lab)B.push([l.x-l.r,l.y-l.r,l.x+l.r,l.y+l.r]);
   for(const l of lab.sort((a,b)=>b.h-a.h||b.v-a.v)){if(cur>=0&&!l.h)continue;const w=g.measureText(l.c.n).width,h=F*1.25*z,J=R.L[cur],go=J&&!J.back&&l.c===at.get(cK(J.B)),G=l.r+(go?17:5)*z,ps=[[l.x+G,l.y-h/2],[l.x-w/2,l.y+G-2*z],[l.x-w/2,l.y-G-h+2*z],[l.x-G-w,l.y-h/2]];if(go&&J.ax>J.bx)ps.unshift(ps.pop());for(const[tx,ty]of ps){const b=[tx-2*z,ty,tx+w+2*z,ty+h];if(b[0]<4*z||b[2]>W-4*z||hit(b))continue;B.push(b);g.lineWidth=4*z;g.strokeStyle='#0b1420';g.strokeText(l.c.n,tx,ty+h/2);g.fillStyle='#fff';g.fillText(l.c.n,tx,ty+h/2);break}}}
- if(pl&&pl[3]<1){const[x,y,a,p]=pl,gl=g.createRadialGradient(x,y,2,x,y,30*z),s=1.75*z*Math.min(1,.55+Math.min(p,1-p)*6);gl.addColorStop(0,'rgba(108,195,247,.5)');gl.addColorStop(1,'rgba(108,195,247,0)');g.fillStyle=gl;g.beginPath();g.arc(x,y,30*z,0,7);g.fill();g.save();g.translate(x,y);g.rotate(a+Math.PI/2);g.scale(s,s);g.translate(-12,-12);g.fillStyle='#fff';g.strokeStyle='#0b1420';g.lineWidth=.7;g.fill(PLN);g.stroke(PLN);g.restore()}
+ if(pl&&pl[3]<1){const[x,y,a,p]=pl,gl=g.createRadialGradient(x,y,2,x,y,30*z),s=1.75*z*Math.min(1,.55+Math.min(p,1-p)*6);gl.addColorStop(0,cl(pl[4])+'80');gl.addColorStop(1,cl(pl[4])+'00');g.fillStyle=gl;g.beginPath();g.arc(x,y,30*z,0,7);g.fill();g.save();g.translate(x,y);g.rotate(a+Math.PI/2);g.scale(s,s);g.translate(-12,-12);g.fillStyle='#fff';g.strokeStyle='#0b1420';g.lineWidth=.7;g.fill(PLN);g.stroke(PLN);g.restore()}
  for(const f of o.rip||[])if(f.big){const[x,y]=px(f.c),t=`첫 ${ccN(f.c.cc)}!`,a=Math.min(1,f.p*7,(1-f.p)*4);g.globalAlpha=Math.max(0,a);g.font=`800 ${25*z}px ${FNT}`;g.textAlign='center';g.textBaseline='middle';const w=g.measureText(t).width/2,tx=Math.min(W-w-10*z,Math.max(w+10*z,x)),ty=y-(46+f.p*8)*z;g.lineWidth=6*z;g.strokeStyle='#0b1420';g.strokeText(t,tx,ty);g.fillStyle='#ffe3a8';g.fillText(t,tx,ty);g.textAlign='start';g.globalAlpha=1}};
 /* 숫자 */
 const kmS=k=>Math.round(k).toLocaleString('ko-KR')+'km',ymS=s=>`${+s.slice(0,4)}년 ${+s.slice(5,7)}월`,yrS=(a,b)=>a===b?`${a}년`:`${a}~${b}년`;
@@ -699,7 +701,7 @@ const RD={
  set(){const all=roadT(),y=yrs(all);if(y.length){rA=Math.min(Math.max(rA,y[0]),y.at(-1));rB=Math.max(Math.min(rB,y.at(-1)),y[0]);if(rA>rB)rA=rB}rR=road(all,rA,rB);if(!rN)rS=autoS(rR);return y},
  idle(){cancelAnimationFrame(rF);$('rtb').classList.remove('arr');wake(false);rM='idle';const y=RD.set(),R=rR,sel=(k,v,l)=>`<label><span>${l}</span><select data-y="${k}">${y.map(n=>`<option value="${n}" ${n===v?'selected':''}>${n}년</option>`).join('')}</select></label>`;$('rto').hidden=false;$('rty').textContent=y.length?yrS(rA,rB):'';
   $('rtb').innerHTML=y.length?`<div class="ry">${sel('a',rA,'언제부터')}${sel('b',rB,'언제까지')}</div><p class="rl"><span>빠르기</span><span>${R.L.length?`약 ${secs(R,rS)}초`:''}</span></p>${spB()}<button type="button" class="go" data-r="fly" ${R.L.length?'':'disabled'}>${R.L.length?'▶ 출발':'이때 간 여행이 없어요'}</button>`:`<p class="rmg">아직 날아갈 곳이 없어요.<br>옛날에 다녀온 여행을 넣어 보세요.</p><button type="button" class="go" data-r="old">옛날 여행 넣기</button>`;RD.still()},
- still(){const[g,W,H]=sizeC($('rm'));rC=allF(rR,W,H,padR());paint(g,W,H,rR,rC,{o:rM==='end'?.95:.55,thin:2.2})},
+ still(){const[g,W,H]=sizeC($('rm'));rC=allF(rR,W,H,padR());paint(g,W,H,rR,rC,{o:rM==='end'?.95:.65,thin:2.2})},
  fly(){if(!rR?.L.length)return;rM='fly';rU=0;rP=[];rL=0;$('rto').hidden=true;$('rtb').innerHTML=`<div class="ra" id="ra" aria-hidden="true"><span id="a1"></span><b id="a2"></b><small id="a3"></small></div><div class="rw" id="rw"><div><span id="r1"></span><b id="r2"></b></div><div class="re"><span>지금까지</span><b id="r3"></b></div></div><div class="bar"><i id="r4"></i></div>${spB()}`;rH=$('rtb').offsetHeight+48;wake(true);cancelAnimationFrame(rF);rF=requestAnimationFrame(RD.tick)},
  info(){const l=rR.L[legAt(rR,rU)],p=eas((rU-l.t0)/l.d),s=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v};s('r1',`${ymS(l.t.start)} · ${l.ti+1}번째 여행`);const on=landed(l,rU),big=on&&rS<8;s('r2',on&&!big?`${ccF(l.B.cc)} ${l.B.n}`:`${ccF((l.back?l.A:l.B).cc)} ${l.A.n} → ${l.B.n}`);if(big){s('a1',ymS(l.t.start));s('a2',`${ccF(l.B.cc)} ${l.B.n}`);s('a3',memoL(l))}$('rtb').classList.toggle('arr',big);s('r3',kmS(l.k0+l.km*p));$('r4').style.width=Math.min(100,rU/rR.u*100)+'%'},
  tick(now){if(rM!=='fly'&&rM!=='out')return;const dt=rL?Math.min(.06,(now-rL)/1000):0;rL=now;const[g,W,H]=sizeC($('rm')),m=padR();
